@@ -729,16 +729,14 @@ class ChatBox(Gtk.ScrolledWindow):
 
     def add_separator(self, timestamp):
         '''Add whitespace and timestamp between chat sessions.'''
-        time_with_current_year = \
-            (time.localtime(time.time())[0], ) + \
-            time.strptime(timestamp, '%b %d %H:%M:%S')[1:]
+        def to_seconds(year):
+            return time.mktime(time.strptime(
+                '%d %s' % (year, timestamp), '%Y %b %d %H:%M:%S'))
 
-        timestamp_seconds = time.mktime(time_with_current_year)
+        year = time.localtime().tm_year
+        timestamp_seconds = to_seconds(year)
         if timestamp_seconds > time.time():
-            time_with_previous_year = \
-                (time.localtime(time.time())[0] - 1, ) + \
-                time.strptime(timestamp, '%b %d %H:%M:%S')[1:]
-            timestamp_seconds = time.mktime(time_with_previous_year)
+            timestamp_seconds = to_seconds(year - 1)
 
         message = TextBox(self,
                           style.COLOR_BUTTON_GREY, style.COLOR_BUTTON_GREY,
